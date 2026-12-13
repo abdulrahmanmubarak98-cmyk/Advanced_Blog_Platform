@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth.models import User
-from account.models import Category, Post
+from blog.models import Category, Post
 from likes.models import Like
 
 

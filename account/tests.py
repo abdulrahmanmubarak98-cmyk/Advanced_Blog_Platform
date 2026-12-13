@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.contrib.auth.models import User
 
-from .models import Post, Category, Tag
+from blog.models import Post, Category, Tag
 
 
 class TagModelTest(TestCase):

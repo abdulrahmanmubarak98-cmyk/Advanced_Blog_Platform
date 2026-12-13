@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from account.models import Post
+from blog.models import Post
 from .models import Bookmark
 from django.http import JsonResponse
 

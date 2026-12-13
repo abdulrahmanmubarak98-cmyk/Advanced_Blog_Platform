@@ -8,7 +8,7 @@ from django.contrib.auth.models import User
 from django.urls import reverse
 
 # Allow us to create a test post
-from account.models import Post, Category
+from blog.models import Post, Category
 
 # Allows us to inspect bookmark records
 from bookmarks.models import Bookmark
