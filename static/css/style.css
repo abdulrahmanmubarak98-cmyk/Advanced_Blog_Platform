@@ -163,3 +163,6 @@ html[data-theme="dark"]  .theme-navbar  .navbar-toggler-icon {
     border-color: var(--border-color);
 
 }
+.theme-text-muted {
+    color: var(--text-color);
+}

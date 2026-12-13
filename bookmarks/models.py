@@ -1,5 +1,5 @@
 from django.db import models
-from account.models import Post
+from blog.models import Post
 from django.contrib.auth.models import User
 
 

@@ -1,10 +1,9 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
-from .models import Post, Tag
-from django import forms
 from django.utils.text import slugify
 from django.contrib.auth.forms import AuthenticationForm
+from account.models import Profile
 
 
 class RegisterForm(UserCreationForm):
@@ -26,74 +25,74 @@ class RegisterForm(UserCreationForm):
 
     def clean_email(self):
 
-
         # Get the email submitted by the user
-        email = self.cleaned_data.get('email')
-        
+        email = self.cleaned_data.get("email")
+
         # Check if a user with this email already exists in the  database ignoring case sensitivity
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("A user with this email address already exists.")
-        
+            raise forms.ValidationError(
+                "A user with this email address already exists."
+            )
+
             # Return the validated email so django can keep it inside cleaned_data
         return email
 
+    def generate_username(self, first_name, last_name):
 
-    def generate_username(self, first_name, last_name): 
+        base_username = slugify(f"{first_name}.{last_name}")
 
-            base_username = slugify(f"{first_name}.{last_name}")
+        username = base_username
+        counter = 1
 
-            username = base_username
-            counter = 1
-
-            while User.objects.filter(username=username).exists():
-                username = f"{base_username}{counter}"
-                counter += 1
-            return username
+        while User.objects.filter(username=username).exists():
+            username = f"{base_username}{counter}"
+            counter += 1
+        return username
 
     def __init__(self, *args, **kwargs):
-            super().__init__(*args, **kwargs)
+        super().__init__(*args, **kwargs)
 
-            self.fields["first_name"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Enter your first name",
-                }
-            )
+        self.fields["first_name"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Enter your first name",
+            }
+        )
 
-            self.fields["last_name"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Enter your last name",
-                }
-            )
+        self.fields["last_name"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Enter your last name",
+            }
+        )
 
-            self.fields["other_name"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Enter your other name (optional)",
-                }
-            )
+        self.fields["other_name"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Enter your other name (optional)",
+            }
+        )
 
-            self.fields["email"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Enter your email",
-                }
-            )
+        self.fields["email"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Enter your email",
+            }
+        )
 
-            self.fields["password1"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Create a password",
-                }
-            )
+        self.fields["password1"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Create a password",
+            }
+        )
 
-            self.fields["password2"].widget.attrs.update(
-                {
-                    "class": "form-control",
-                    "placeholder": "Confirm your password",
-                }
-            )
+        self.fields["password2"].widget.attrs.update(
+            {
+                "class": "form-control",
+                "placeholder": "Confirm your password",
+            }
+        )
 
     def save(self, commit=True):
         # Obtain user object instance without writing to DB yet
@@ -117,66 +116,63 @@ class RegisterForm(UserCreationForm):
 
         return user
 
+
 class EmailAuthenticationForm(AuthenticationForm):
     # Replace Django's username input with an email input field for authentication
-    username = forms.EmailField(label="Email", widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "Enter your email",}),)
-
-    # Keep Django's existing password field, but customize it appearance.
-    password = forms.CharField(widget=forms.PasswordInput(attrs={"class": "form-control", "placeholder": "Enter your password",}),)
-
-
-class PostForm(forms.ModelForm):
-    tags = forms.CharField(
-        max_length=255,
-        required=False,
-        help_text="Separate tags with commas (e.g. python, django, programming)",
+    username = forms.EmailField(
+        label="Email",
+        widget=forms.EmailInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Enter your email",
+            }
+        ),
     )
 
+    # Keep Django's existing password field, but customize it appearance.
+    password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Enter your password",
+            }
+        ),
+    )
+
+
+class UserUpdateForm(forms.ModelForm):
+
     class Meta:
-        model = Post
+        model = User
         fields = (
-            "category",
-            "title",
-            "content",
-            "image",
-            "status",
-            "tags",
+            "first_name",
+            "last_name",
+            "email",
         )
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def clean_email(self):
 
-        # Display existing tags as comma-separated text
-        if self.instance.pk:
-            self.initial["tags"] = " ,".join(
-                tag.name for tag in self.instance.tags.all()
+        # Get the email submitted by the user
+        email = self.cleaned_data.get("email")
+
+        # Check if a user with this email already exists in the  database ignoring case sensitivity
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "A user with this email address already exists."
             )
 
-    def clean_tags(self):
-        tags = self.cleaned_data.get("tags", "")
-        tag_list = [tag.strip().title() for tag in tags.split(",") if tag.strip()]
-        return ", ".join(tag_list)
+            # Return the validated email so django can keep it inside cleaned_data
+        return email
 
-    def save(self, author=None, commit=True):
-        # Save the Post first
-        post = super().save(commit=False)
 
-        if author:
-            post.author = author
+class ProfileUpdateForm(forms.ModelForm):
 
-        if commit:
-            post.save()
-
-        tags = self.cleaned_data.get("tags", "")
-
-        tag_objects = []
-
-        for tag_name in tags.split(","):
-            normalized_name = tag_name.strip()
-
-            if normalized_name:
-
-                tag, created = Tag.objects.get_or_create(name=normalized_name)
-                tag_objects.append(tag)
-        post.tags.set(tag_objects)
-        return post
+    class Meta:
+        model = Profile
+        fields = (
+            "other_name",
+            "bio",
+            "profile_picture",
+            "location",
+            "website",
+        )

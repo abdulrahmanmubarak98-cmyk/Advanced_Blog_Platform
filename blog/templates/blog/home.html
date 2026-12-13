@@ -93,11 +93,11 @@
         <div class="text-center mt-5">
             {% if user.is_authenticated %}
             <h3>No Posts Available</h3>
-            <p class="text-muted">Create your first post and start sharing your ideas.</p>
+            <p class="theme-text-muted">Create your first post and start sharing your ideas.</p>
             <a href="{% url 'create_post' %}" class="btn btn-success">Create Your First Post</a>
             {% else %}
                 <h3>No Posts Available</h3>
-                <p class="text-muted">Please check back later.</p>
+                <p class="theme-text-muted">Please check back later.</p>
             {% endif %}
 
         </div>

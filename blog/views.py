@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from account.forms import PostForm
+from blog.forms import PostForm
 from django.core.paginator import Paginator
 from comments.forms import CommentForm
 from django.db.models import Q
-from account.models import Post
+from blog.models import Post
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from likes.models import Like

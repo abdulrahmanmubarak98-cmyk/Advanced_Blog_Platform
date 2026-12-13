@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-from account.models import Post
+from blog.models import Post
 
 
 class Like(models.Model):

@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .forms import CommentForm
-from account.models import Post
+from blog.models import Post
 from .models import Comment
 from django.http import HttpResponseForbidden
 

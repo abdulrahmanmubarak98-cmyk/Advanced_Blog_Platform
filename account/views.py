@@ -1,12 +1,19 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, authenticate
-from .forms import RegisterForm
+from account.forms import RegisterForm
 from django.contrib.auth import logout
 
 from django.contrib import messages
-from .forms import RegisterForm, EmailAuthenticationForm
+from account.forms import (
+    RegisterForm,
+    EmailAuthenticationForm,
+    ProfileUpdateForm,
+    UserUpdateForm,
+)
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
 
 
 class RegisterView(View):
@@ -85,3 +92,32 @@ class LogoutView(LoginRequiredMixin, View):
 
         # Send the user back to the login page.
         return redirect("login")
+
+
+@login_required
+def profile_update(request):
+
+    if request.method == "POST":
+        profile_form = ProfileUpdateForm(
+            request.POST, request.FILES, instance=request.user.profile
+        )
+
+        user_form = UserUpdateForm(request.POST, instance=request.user)
+        if user_form.is_valid() and profile_form.is_valid():
+            with transaction.atomic():
+                user_form.save()
+                profile_form.save()
+            messages.success(request, "Profile updated successfully.")
+            return redirect("profile_page")
+
+        else:
+            user_form = UserUpdateForm(instance=request.user)
+            profile_form = ProfileUpdateForm(instance=request.user.profile)
+    return render(
+        request,
+        "account/profile.html",
+        {
+            "user_form": user_form,
+            "profile_form": profile_form,
+        },
+    )
