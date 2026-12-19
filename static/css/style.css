@@ -164,5 +164,34 @@ html[data-theme="dark"]  .theme-navbar  .navbar-toggler-icon {
 
 }
 .theme-text-muted {
-    color: var(--text-color);
+    color: var(--muted-text);
 }
+
+/* Dropdown menu styling */
+.theme-navbar .dropdown-menu {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+
+/* ================================= */
+/* PROFILE DROPDOWN - LIGHT MODE */
+/* ================================= */
+
+.theme-navbar .dropdown-menu {
+    background-color: #ffffff !important;
+    border: 1px solid #dee2e6;
+}
+
+.theme-navbar .dropdown-menu .dropdown-item {
+    color: #212529 !important;
+}
+
+.theme-navbar .dropdown-menu .dropdown-item:hover {
+    background-color: #e9ecef !important;
+    color: #212529 !important;
+}
+
+.theme-navbar .dropdown-menu .dropdown-divider {
+    border-color: #dee2e6;
+}
+

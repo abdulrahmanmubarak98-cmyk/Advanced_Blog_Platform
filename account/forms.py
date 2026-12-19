@@ -147,22 +147,7 @@ class UserUpdateForm(forms.ModelForm):
         fields = (
             "first_name",
             "last_name",
-            "email",
         )
-
-    def clean_email(self):
-
-        # Get the email submitted by the user
-        email = self.cleaned_data.get("email")
-
-        # Check if a user with this email already exists in the  database ignoring case sensitivity
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError(
-                "A user with this email address already exists."
-            )
-
-            # Return the validated email so django can keep it inside cleaned_data
-        return email
 
 
 class ProfileUpdateForm(forms.ModelForm):
@@ -172,7 +157,7 @@ class ProfileUpdateForm(forms.ModelForm):
         fields = (
             "other_name",
             "bio",
-            "profile_picture",
+            "image",
             "location",
             "website",
         )

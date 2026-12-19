@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <h2 class="mb-2">My Profile</h2>
+
+            <p class="theme-text-muted mb-4">
+                Update your personal information and profile picture.
+            </p>
+
+            <!--
+                ONE FORM FOR BOTH USER AND PROFILE INFORMATION.
+
+                IMPORTANT:
+                The profile picture input must be INSIDE this form.
+                multipart/form-data allows image uploads.
+            -->
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <!-- ================================= -->
+                <!-- PROFILE PICTURE SECTION -->
+                <!-- ================================= -->
+
+                <div class="text-center mb-5">
+
+                    <h5 class="mb-3">Profile Picture</h5>
+
+                    <!-- Display saved image if available -->
+                    <img
+                        id="profileImagePreview"
+                        {% if profile_form.instance.image %}
+                            src="{{ profile_form.instance.image.url }}"
+                        {% endif %}
+                        alt="Profile picture preview"
+                        class="rounded-circle mb-3"
+                        width="150"
+                        height="150"
+                        style="
+                            object-fit: cover;
+                            cursor: pointer;
+                            {% if not profile_form.instance.image %}
+                                display: none;
+                            {% endif %}
+                        "
+                        data-bs-toggle="modal"
+                        data-bs-target="#profileImageModal"
+                    >
+
+                    <!-- Clickable upload label -->
+                    <div>
+                        <label
+                            for="id_image"
+                            id="imageUploadLabel"
+                            class="btn btn-outline-primary"
+                        >
+                            {% if profile_form.instance.image %}
+                                Change Picture
+                            {% else %}
+                                Choose Picture
+                            {% endif %}
+                        </label>
+                    </div>
+
+                    <!-- Actual file input -->
+                    <input
+                        type="file"
+                        name="image"
+                        id="id_image"
+                        accept="image/*"
+                        class="visually-hidden"
+                    >
+
+                    <!-- Image validation errors -->
+                    {% for error in profile_form.image.errors %}
+                        <div class="text-danger small mt-2">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- ================================= -->
+                <!-- IMAGE ENLARGEMENT MODAL -->
+                <!-- ================================= -->
+
+                <div
+                    class="modal fade"
+                    id="profileImageModal"
+                    tabindex="-1"
+                    aria-labelledby="profileImageModalLabel"
+                    aria-hidden="true"
+                >
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+
+                                <h5
+                                    class="modal-title"
+                                    id="profileImageModalLabel"
+                                >
+                                    Profile Picture
+                                </h5>
+
+                                <button
+                                    type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"
+                                    aria-label="Close"
+                                ></button>
+
+                            </div>
+
+                            <div class="modal-body text-center">
+
+                                <img
+                                    id="enlargedProfileImage"
+                                    {% if profile_form.instance.image %}
+                                        src="{{ profile_form.instance.image.url }}"
+                                    {% endif %}
+                                    alt="Enlarged profile picture"
+                                    class="img-fluid rounded"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- ================================= -->
+                <!-- USER INFORMATION -->
+                <!-- ================================= -->
+
+                <h5 class="mb-3">Personal Information</h5>
+
+                {{ user_form.non_field_errors }}
+
+                <!-- First Name -->
+                <div class="mb-3">
+
+                    <label
+                        for="{{ user_form.first_name.id_for_label }}"
+                        class="form-label"
+                    >
+                        First Name
+                    </label>
+
+                    {{ user_form.first_name }}
+
+                    {% for error in user_form.first_name.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Last Name -->
+                <div class="mb-3">
+
+                    <label
+                        for="{{ user_form.last_name.id_for_label }}"
+                        class="form-label"
+                    >
+                        Last Name
+                    </label>
+
+                    {{ user_form.last_name }}
+
+                    {% for error in user_form.last_name.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+               <!-- Email Address (Read Only) -->
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        class="form-control"
+                        value="{{ user_form.instance.email }}"
+                        readonly
+                    >
+
+                    <small class="theme-text-muted">
+                        Your registered email address cannot currently be changed.
+                    </small>
+
+                </div>
+                <!-- ================================= -->
+                <!-- PROFILE DETAILS -->
+                <!-- ================================= -->
+
+                <hr>
+
+                <h5 class="mb-3">Profile Details</h5>
+
+                {{ profile_form.non_field_errors }}
+
+                <!-- Other Name -->
+                <div class="mb-3">
+
+                    <label
+                        for="{{ profile_form.other_name.id_for_label }}"
+                        class="form-label"
+                    >
+                        Other Name
+                    </label>
+
+                    {{ profile_form.other_name }}
+
+                    {% for error in profile_form.other_name.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Biography -->
+                <div class="mb-3">
+
+                    <label
+                        for="{{ profile_form.bio.id_for_label }}"
+                        class="form-label"
+                    >
+                        Biography
+                    </label>
+
+                    {{ profile_form.bio }}
+
+                    {% for error in profile_form.bio.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Location -->
+                <div class="mb-3">
+
+                    <label
+                        for="{{ profile_form.location.id_for_label }}"
+                        class="form-label"
+                    >
+                        Location
+                    </label>
+
+                    {{ profile_form.location }}
+
+                    {% for error in profile_form.location.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- Website -->
+                <div class="mb-4">
+
+                    <label
+                        for="{{ profile_form.website.id_for_label }}"
+                        class="form-label"
+                    >
+                        Website
+                    </label>
+
+                    {{ profile_form.website }}
+
+                    {% for error in profile_form.website.errors %}
+                        <div class="text-danger small">
+                            {{ error }}
+                        </div>
+                    {% endfor %}
+
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+<!-- ================================= -->
+<!-- JAVASCRIPT: IMAGE PREVIEW -->
+<!-- ================================= -->
+
+<script>
+
+    // Get the required HTML elements.
+    const imageInput = document.getElementById("id_image");
+    const imagePreview = document.getElementById("profileImagePreview");
+    const uploadLabel = document.getElementById("imageUploadLabel");
+    const enlargedImage = document.getElementById("enlargedProfileImage");
+
+    // Store the temporary image URL.
+    let currentImageURL = null;
+
+    // Listen for image selection.
+    imageInput.addEventListener("change", function () {
+
+        if (this.files && this.files[0]) {
+
+            const selectedImage = this.files[0];
+
+            // Release the previous temporary URL, if one exists.
+            if (currentImageURL) {
+                URL.revokeObjectURL(currentImageURL);
+            }
+
+            // Create a temporary browser URL.
+            currentImageURL = URL.createObjectURL(selectedImage);
+
+            // Display the selected image.
+            imagePreview.src = currentImageURL;
+            imagePreview.style.display = "inline-block";
+
+            // Update the enlarged image source too.
+            enlargedImage.src = currentImageURL;
+
+            // Update the upload label.
+            uploadLabel.textContent = "Change Picture";
+
+        }
+
+    });
+
+</script>
+
+{% endblock %}

@@ -1,99 +1,186 @@
 <nav class="navbar navbar-expand-lg theme-navbar">
 
-        <div class="container">
+    <div class="container">
 
-            <a class="navbar-brand" href="{% url 'home' %}">
-                Advanced Blog Platform
-            </a>
+        <!-- Brand -->
+        <a class="navbar-brand" href="{% url 'home' %}">
+            Advanced Blog Platform
+        </a>
 
-            <button class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarNav"
-                    aria-controls="navbarNav"
-                    aria-label="Toggle navigation">
+        <!-- Mobile Navigation Toggle -->
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarNav"
+                aria-controls="navbarNav"
+                aria-label="Toggle navigation">
 
-                <span class="navbar-toggler-icon"></span>
+            <span class="navbar-toggler-icon"></span>
 
-            </button>
+        </button>
 
-            <div class="collapse navbar-collapse"
-                 id="navbarNav">
+        <div class="collapse navbar-collapse"
+             id="navbarNav">
 
-                <ul class="navbar-nav ms-auto">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
 
+                <!-- Home -->
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="{% url 'home' %}">
+                        Home
+                    </a>
+                </li>
+
+                {% if user.is_authenticated %}
+
+                    <!-- Create Post -->
                     <li class="nav-item">
                         <a class="nav-link"
-                           href="{% url 'home' %}">
-                            Home
+                           href="{% url 'create_post' %}">
+                            Create Post
                         </a>
                     </li>
 
-                    {% if user.is_authenticated %}
+                    <!-- Saved Posts -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'saved_posts' %}">
+                            Saved Posts
+                        </a>
+                    </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               href="{% url 'create_post' %}">
-                                Create Post
-                            </a>
-                        </li>
+                    <!-- USER PROFILE DROPDOWN -->
+                    <li class="nav-item dropdown ms-lg-2">
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               href="{% url 'logout' %}">
-                                Logout
-                            </a>
-                        </li>
+                        <a
+                            class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                            href="#"
+                            id="profileDropdown"
+                            role="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
 
-                        <li class="nav-item">
-                            <a class="nav-link" href="{% url 'saved_posts' %}">
-                                Saved Posts
-                            </a>
-                        </li>
+                            <!-- Profile Picture -->
+                            {% if user.profile.image %}
 
-                    {% else %}
+                                <img
+                                    src="{{ user.profile.image.url }}"
+                                    alt="Profile picture"
+                                    class="rounded-circle"
+                                    width="35"
+                                    height="35"
+                                    style="object-fit: cover;"
+                                >
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               href="{% url 'login' %}">
-                                Login
-                            </a>
-                        </li>
+                            {% else %}
 
-                        <li class="nav-item">
-                            <a class="nav-link"
-                               href="{% url 'register' %}">
-                                Register
-                            </a>
-                        </li>
+                                <!-- Default Profile Icon -->
+                                <i
+                                    class="bi bi-person-circle"
+                                    style="font-size: 1.8rem;"
+                                    aria-hidden="true"
+                                ></i>
 
-                    {% endif %}
-                          <!-- Accessible light/dark theme toggle -->
-            <li class="nav-item d-flex align-items-center ms-lg-3 mt-2 mt-lg-0">
-                <button
-                    type="button"
-                    id="themeToggle"
-                    class="btn btn-outline-primary btn-sm"
-                    aria-label="Switch to dark mode"
-                    aria-pressed="false"
-                    title="Switch theme">
+                            {% endif %}
 
-                    <i
-                        id="themeToggleIcon"
-                        class="bi bi-moon-stars-fill"
-                        aria-hidden="true"></i>
+                            <!-- Display User's Name -->
+                            <span>
+                                {{ user.first_name|default:user.username }}
+                            </span>
 
-                    <span id="themeToggleLabel" class="visually-hidden">
-                        Switch to dark mode
-                    </span>
-                </button>
-            </li>
+                        </a>
 
+                        <!-- Dropdown Menu -->
+                        <ul
+                            class="dropdown-menu dropdown-menu-end"
+                            aria-labelledby="profileDropdown"
+                        >
 
-                </ul>
+                            <li>
+                                <a
+                                    class="dropdown-item"
+                                    href="{% url 'profile_page' %}"
+                                >
+                                    <i class="bi bi-person me-2"></i>
+                                    My Profile
+                                </a>
+                            </li>
 
-            </div>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+
+                           
+
+                        </ul>
+
+                    </li>
+
+                     <li>
+                                <a
+                                    class="dropdown-item text-normal"
+                                    href="{% url 'logout' %}"
+                                >
+                                    <i class="bi bi-box-arrow-right me-2"></i>
+                                    Logout
+                                </a>
+                            </li>
+
+                {% else %}
+
+                    <!-- Login -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'login' %}">
+                            Login
+                        </a>
+                    </li>
+
+                    <!-- Register -->
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{% url 'register' %}">
+                            Register
+                        </a>
+                    </li>
+
+                {% endif %}
+
+                <!-- LIGHT/DARK THEME TOGGLE -->
+                <li class="nav-item d-flex align-items-center ms-lg-3 mt-2 mt-lg-0">
+
+                    <button
+                        type="button"
+                        id="themeToggle"
+                        class="btn btn-outline-primary btn-sm"
+                        aria-label="Switch to dark mode"
+                        aria-pressed="false"
+                        title="Switch theme"
+                    >
+
+                        <i
+                            id="themeToggleIcon"
+                            class="bi bi-moon-stars-fill"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span
+                            id="themeToggleLabel"
+                            class="visually-hidden"
+                        >
+                            Switch to dark mode
+                        </span>
+
+                    </button>
+
+                </li>
+
+            </ul>
 
         </div>
 
-    </nav>
+    </div>
+
+</nav>

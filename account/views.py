@@ -13,14 +13,14 @@ from account.forms import (
 from django.views import View
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 
 class RegisterView(View):
-    def get(self, request):
 
-        # GET requests display an empty registration form.
+    def get(self, request):
         form = RegisterForm()
+
         return render(
             request,
             "accounts/register.html",
@@ -28,31 +28,55 @@ class RegisterView(View):
         )
 
     def post(self, request):
-        # POST requests contain the registration data submitted by the user.
         form = RegisterForm(request.POST)
 
-        # Validate the submitted  registration data.
         if form.is_valid():
 
-            # Create the User and Profile
-            user = form.save()
+            try:
+                # Save the User and Profile as one database operation.
+                with transaction.atomic():
+                    user = form.save()
 
-            # Authenticate the user by passing their email as the username and their submitted password.
+            except IntegrityError:
+                # Handle database-level conflicts gracefully.
+                form.add_error(
+                    None,
+                    "Registration could not be completed. "
+                    "This email or username may already be in use. "
+                    "Please review your details and try again.",
+                )
+
+                return render(
+                    request,
+                    "accounts/register.html",
+                    {"form": form},
+                )
+
+            # Authenticate the newly registered user.
             user = authenticate(
                 username=user.email,
                 password=form.cleaned_data["password1"],
             )
 
-            # Automatically log the newly created user in.
+            if user is None:
+                form.add_error(
+                    None,
+                    "Your account was created, but automatic login failed. "
+                    "Please log in manually.",
+                )
+
+                return render(
+                    request,
+                    "accounts/register.html",
+                    {"form": form},
+                )
+
             login(request, user)
 
-            # Show a success message.
-            messages.success(request, "Welcome " + user.first_name + "!")
+            messages.success(request, f"Welcome {user.first_name}!")
 
-            # Send the authenticated user to the homepage
             return redirect("home")
 
-        # If validation fails, display the form again with it erros.
         return render(
             request,
             "accounts/register.html",
@@ -110,12 +134,13 @@ def profile_update(request):
             messages.success(request, "Profile updated successfully.")
             return redirect("profile_page")
 
-        else:
-            user_form = UserUpdateForm(instance=request.user)
-            profile_form = ProfileUpdateForm(instance=request.user.profile)
+    else:
+        # GET request: populate forms with existing database information.
+        user_form = UserUpdateForm(instance=request.user)
+        profile_form = ProfileUpdateForm(instance=request.user.profile)
     return render(
         request,
-        "account/profile.html",
+        "accounts/profile.html",
         {
             "user_form": user_form,
             "profile_form": profile_form,
